@@ -1,0 +1,35 @@
+name: Deploy self-check page to Lolipop
+
+# check-page ブランチへの push で、check/ の中身だけを itou-kensya.com/check/ に送る。
+# 本番LP（main → /lp/）の deploy.yml とは別。check-page は main にマージしない。
+on:
+  push:
+    branches:
+      - check-page
+  workflow_dispatch:
+
+jobs:
+  ftp-deploy-check:
+    name: Deploy /check/ via FTP
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://itou-kensya.com/check/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync check/ to Lolipop
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /check/
+          local-dir: ./check/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/desktop.ini
+            **/Thumbs.db
+            **/.DS_Store
